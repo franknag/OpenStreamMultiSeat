@@ -17,11 +17,6 @@ if defined APP_VERSION (
     set VERSION_ARGS=-p:Version=%APP_VERSION%
     set ISCC_ARGS=/DAppVersion=%APP_VERSION%
 )
-:: Versión que enseña el panel (Acerca de). La CI sin tag (1.0.N) sale como 1.0.N-dev, así el
-:: panel sabe que es una compilación de desarrollo y no avisa de actualizar (UpdateChecker).
-if defined APP_VERSION if defined GITHUB_ACTIONS if /I not "%GITHUB_REF_TYPE%"=="tag" (
-    set VERSION_ARGS=%VERSION_ARGS% -p:InformationalVersion=%APP_VERSION%-dev
-)
 
 :: ── Limpiar salida anterior ──────────────────────────────────────────────────
 echo [1/3] Limpiando publicacion anterior...
@@ -74,34 +69,6 @@ if errorlevel 1 (
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0package-remoteidd.ps1" -Bin "%~dp0..\..\Native\RemoteIdd\bin" -OutDir "%PUBLISH_DIR%\remoteidd-pkg"
 if errorlevel 1 (
     echo ERROR: no se pudo preparar el paquete de RemoteIdd.
-    exit /b 1
-)
-
-:: Driver de mandos (OsmsPad): igual que RemoteIdd, compilado, probado y firmado aquí con un
-:: certificado de un solo uso. Usa el WDK NuGet que acaba de descargar RemoteIdd.
-echo [2e/3] Compilando y firmando OsmsPad...
-call "%~dp0..\..\Native\OsmsPad\build.cmd"
-if errorlevel 1 (
-    echo ERROR: no se pudo compilar Native\OsmsPad.
-    exit /b 1
-)
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\..\Native\OsmsPad\package.ps1" -Bin "%~dp0..\..\Native\OsmsPad\bin" -OutDir "%PUBLISH_DIR%\osmspad-pkg"
-if errorlevel 1 (
-    echo ERROR: no se pudo preparar el paquete de OsmsPad.
-    exit /b 1
-)
-
-:: Pantalla virtual de la consola (OsmsConsoleDisplay): la parte del monitor principal que le
-:: queda a la consola cuando un puesto ocupa otra. Igual que OsmsPad: compilado y firmado aquí.
-echo [2f/3] Compilando y firmando OsmsConsoleDisplay...
-call "%~dp0..\..\Native\ConsoleDisplay\build.cmd"
-if errorlevel 1 (
-    echo ERROR: no se pudo compilar Native\ConsoleDisplay.
-    exit /b 1
-)
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\..\Native\ConsoleDisplay\package.ps1" -Bin "%~dp0..\..\Native\ConsoleDisplay\bin" -OutDir "%PUBLISH_DIR%\consoledisplay-pkg"
-if errorlevel 1 (
-    echo ERROR: no se pudo preparar el paquete de OsmsConsoleDisplay.
     exit /b 1
 )
 
